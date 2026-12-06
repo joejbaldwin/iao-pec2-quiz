@@ -44,6 +44,7 @@ footer{color:var(--muted);font-size:13px;margin-top:40px}
 <header><div class="bar">
   <h1>Test PEC 2 · IA en las Organizaciones</h1>
   <span class="score" id="score"></span>
+  <button class="small" id="sound">🔊 Sonido</button>
   <button class="small" id="toggle">Ocultar acertadas</button>
   <button class="small" id="reset">Reiniciar</button>
 </div></header>
@@ -82,7 +83,7 @@ footer{color:var(--muted);font-size:13px;margin-top:40px}
       const btns = [];
       shuffled(opts, seedOf(text)).forEach(o => {
         const b = document.createElement("button"); b.className = "opt"; b.textContent = o.t; b.dataset.correct = o.i === 0 ? "1" : "0";
-        b.addEventListener("click", () => { if (box.classList.contains("done")) return; saved[id] = o.t; persist(); mark(box, btns, o.t); update(); });
+        b.addEventListener("click", () => { if (box.classList.contains("done")) return; saved[id] = o.t; persist(); const ok = mark(box, btns, o.t); play(ok); update(); });
         btns.push(b); box.appendChild(b);
       });
       const e = document.createElement("div"); e.className = "expl"; e.textContent = expl; box.appendChild(e);
@@ -102,7 +103,36 @@ footer{color:var(--muted);font-size:13px;margin-top:40px}
       if (isC && isChosen) right = true;
     });
     box.classList.add("done", right ? "right" : "wrong");
+    return right;
   }
+
+  // Sonidos sintetizados (Web Audio): acierto = campanita de dos notas; fallo = tono grave suave y neutro
+  const SKEY = "iao-pec2-sound";
+  let soundOn = true;
+  try { soundOn = localStorage.getItem(SKEY) !== "off"; } catch (e) {}
+  let ctx = null;
+  function tone(freq, start, dur, vol, type){
+    const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + start;
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(ctx.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  function play(right){
+    if (!soundOn) return;
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === "suspended") ctx.resume();
+      if (right) { tone(880, 0, 0.18, 0.12, "sine"); tone(1318.5, 0.09, 0.32, 0.12, "sine"); }
+      else { tone(220, 0, 0.22, 0.07, "triangle"); }
+    } catch (e) {}
+  }
+  const sb = document.getElementById("sound");
+  const paintSound = () => { sb.textContent = soundOn ? "🔊 Sonido" : "🔇 Sonido"; };
+  paintSound();
+  sb.addEventListener("click", () => { soundOn = !soundOn; try { localStorage.setItem(SKEY, soundOn ? "on" : "off"); } catch (e) {} paintSound(); if (soundOn) play(true); });
 
   function update(){
     const done = quiz.querySelectorAll(".q.done").length, ok = quiz.querySelectorAll(".q.right").length;

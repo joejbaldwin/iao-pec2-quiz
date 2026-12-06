@@ -52,12 +52,12 @@ footer{color:var(--muted);font-size:13px;margin-top:40px}
   <p class="intro">Pulsa una opción: se corrige al momento. Verde = correcta; rojo = tu respuesta incorrecta. El progreso se guarda en este navegador.</p>
   <nav id="nav"></nav>
   <div id="quiz"></div>
-  <footer>Preguntas elaboradas a partir de unos apuntes de estudio compartidos para la PEC 2 (lógica borrosa, agentes y RoboCup, seminarios 02–08 y práctica 3). Pueden contener errores: ante la duda, manda el material oficial de la asignatura.</footer>
+  <footer>Preguntas seleccionadas según la «Guía de preparación · PEC 02» del profesor (temas 8 y 9 y seminarios 01–08 del grupo 81), más la autoevaluación de la práctica 3. Las del seminario 01 se basan en la guía y las aclaraciones del profesorado, no en la wiki. Pueden contener errores: ante la duda, manda el material oficial de la asignatura.</footer>
 </main>
 <script src="questions.js"></script>
 <script>
 (function(){
-  const KEY = "iao-pec2-quiz-v1";
+  const KEY = "iao-pec2-quiz-v2";
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { saved = {}; }
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} };
